@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Adicionando Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <title>Gerenciar Sessões - Gerenciador de Eventos</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        header {
+            background-color: black;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        header a{
+            text-decoration: none;
+            color: white;
+        }
+        nav a + a {
+            margin-left: 20px;
+        }
+        .container {
+            padding: 30px;
+            max-width: 1000px;
+            min-height: 480px;
+            margin: 30px auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+        }
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .session-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+        .session-header button {
+            padding: 10px 15px;
+            background-color: #0038a8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        .session-header button:hover {
+            background-color: #002b82;
+        }
+        .session-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .session-table th,
+        .session-table td {
+            border-bottom: 1px solid #eee;
+            padding: 15px;
+            text-align: left;
+        }
+        .session-table th {
+            background-color: #f9fafb;
+            color: #555;
+            font-weight: 600;
+        }
+        .session-table td .actions .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0;
+            color: #888;
+            transition: color 0.3s;
+            margin-right: 15px;
+        }
+        .session-table td .actions .icon-btn.edit-icon {
+            color: black;
+        }
+        .session-table td .actions .icon-btn.edit-icon:hover {
+            color: #0038a8;
+        } 
+        .session-table td .actions .icon-btn.delete-icon {
+            color: black;
+        }
+        .session-table td .actions .icon-btn.delete-icon:hover {
+            color: #e53e3e;
+        }
+        .no-sessions {
+            text-align: center;
+            color: #777;
+            padding: 40px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            width: 80%;
+            max-width: 600px; /* Aumentando a largura máxima do modal */
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .close-button {
+            /* Reset de estilos de botão para o botão de fechar */
+            background: none;
+            border: none;
+            padding: 0;
+            /* Estilos existentes */
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #333;
+            font-weight: 600;
+        }
+        .modal-content .form-group {
+            margin-bottom: 20px;
+        }
+        .modal-content .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        .modal-content .form-group input[type="text"],
+        .modal-content .form-group input[type="time"],
+        .modal-content .form-group select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .modal-content .form-actions {
+            margin-top: 30px;
+        }
+        .modal-content .form-actions button {
+            width: 100%; /* Botão com largura total */
+            box-sizing: border-box;
+            padding: 12px 24px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            background-color: #0038a8; /* Cor azul para o botão principal */
+        }
+        .modal-content .form-actions button:hover {
+            background-color: #002b82; /* Azul mais escuro no hover */
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <div class="session-header">
+            <h2 id="eventTitle">Cadastro de Sessões</h2>
+            <button id="addSessionBtn">Criar sessão</button>
+        </div>
+
+        <div class="session-list">
+            <table class="session-table">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Tipo</th>
+                        <th>Horário</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="sessionTableBody">
+                    <tr data-session-id="s1">
+                        <td>Abertura e Boas-Vindas</td>
+                        <td>Keynote</td>
+                        <td>09:00</td>
+                        <td>
+                            <div class="actions">
+                                <button title="Editar Sessão" class="icon-btn edit-icon edit-session"><i class="bi bi-pencil-square"></i></button>
+                                <button title="Excluir Sessão" class="icon-btn delete-icon delete-session"><i class="bi bi-trash-fill"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-session-id="s2">
+                        <td>Palestra Principal: Inovação</td>
+                        <td>Palestra</td>
+                        <td>10:00</td>
+                        <td>
+                            <div class="actions">
+                                <button title="Editar Sessão" class="icon-btn edit-icon edit-session"><i class="bi bi-pencil-square"></i></button>
+                                <button title="Excluir Sessão" class="icon-btn delete-icon delete-session"><i class="bi bi-trash-fill"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="no-sessions" style="display: none;">Nenhuma sessão cadastrada para este evento ainda.</p>
+        </div>
+    </main>
+
+    <!-- O Modal para Adicionar/Editar Sessão -->
+    <div id="sessionModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" aria-label="Fechar">&times;</button>
+            <h3 id="modalTitle">Criar sessão</h3>
+            <form id="sessionForm">
+                <input type="hidden" id="sessionId" name="sessionId">
+                <div class="form-group">
+                    <label for="sessionTitle">Título:</label>
+                    <input type="text" id="sessionTitle" name="sessionTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="sessionType">Tipo:</label>
+                    <input type="text" id="sessionType" name="sessionType" required>
+                </div>
+                <div class="form-group">
+                    <label for="sessionTime">Horário:</label>
+                    <input type="time" id="sessionTime" name="sessionTime" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="saveSessionBtn">Cadastrar Sessão</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = urlParams.get('eventId');
+        const eventTitle = document.getElementById('eventTitle');
+        const sessionModal = document.getElementById('sessionModal');
+        const addSessionBtn = document.getElementById('addSessionBtn');
+        const closeButton = document.querySelector('.close-button');
+        const sessionForm = document.getElementById('sessionForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const sessionIdInput = document.getElementById('sessionId');
+        const sessionTitleInput = document.getElementById('sessionTitle');
+        const sessionTypeInput = document.getElementById('sessionType');
+        const sessionTimeInput = document.getElementById('sessionTime');
+        const saveSessionBtn = document.getElementById('saveSessionBtn');
+        const sessionTableBody = document.getElementById('sessionTableBody');
+        const noSessionsMessage = document.querySelector('.no-sessions');
+
+        if (eventId) {
+            eventTitle.textContent = `Cadastro de Sessões`;
+        } else {
+            eventTitle.textContent = 'Nenhum evento selecionado.';
+            addSessionBtn.disabled = true;
+            noSessionsMessage.style.display = 'block';
+        }
+
+        function openModal(session = null) {
+            sessionModal.style.display = 'flex';
+            if (session) {
+                modalTitle.textContent = 'Editar Sessão';
+                sessionIdInput.value = session.id;
+                sessionTitleInput.value = session.title;
+                sessionTypeInput.value = session.type;
+                sessionTimeInput.value = session.time;
+                saveSessionBtn.textContent = 'Salvar Alterações';
+            } else {
+                modalTitle.textContent = 'Adicionar Nova Sessão';
+                sessionForm.reset();
+                sessionIdInput.value = '';
+                saveSessionBtn.textContent = 'Cadastrar Sessão';
+            }
+        }
+
+        function closeModal() {
+            sessionModal.style.display = 'none';
+        }
+
+        addSessionBtn.addEventListener('click', () => openModal());
+        closeButton.addEventListener('click', closeModal);
+        window.addEventListener('click', (event) => {
+            if (event.target == sessionModal) {
+                closeModal();
+            }
+        });
+
+        sessionForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const sessionId = sessionIdInput.value;
+            const sessionData = {
+                title: sessionTitleInput.value,
+                type: sessionTypeInput.value,
+                time: sessionTimeInput.value,
+                eventId: eventId
+            };
+
+            if (sessionId) {
+                console.log('Editando sessão:', sessionId, sessionData);
+                alert('Sessão atualizada com sucesso! (Simulado)');
+                closeModal();
+                const row = document.querySelector(`tr[data-session-id="${sessionId}"]`);
+                if (row) {
+                    row.children[0].textContent = sessionData.title;
+                    row.children[1].textContent = sessionData.type;
+                    row.children[2].textContent = sessionData.time;
+                }
+            } else {
+                console.log('Adicionando nova sessão:', sessionData);
+                alert('Sessão cadastrada com sucesso! (Simulado)');
+                closeModal();
+                const newSessionId = crypto.randomUUID();
+                const newRow = `
+                    <tr data-session-id="${newSessionId}">
+                        <td>${sessionData.title}</td>
+                        <td>${sessionData.type}</td>
+                        <td>${sessionData.time}</td>
+                        <td>
+                            <div class="actions">
+                                <button title="Editar Sessão" class="icon-btn edit-icon edit-session"><i class="bi bi-pencil-square"></i></button>
+                                <button title="Excluir Sessão" class="icon-btn delete-icon delete-session"><i class="bi bi-trash-fill"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                sessionTableBody.insertAdjacentHTML('beforeend', newRow);
+                noSessionsMessage.style.display = 'none';
+            }
+        });
+
+        sessionTableBody.addEventListener('click', function(event) {
+            const editButton = event.target.closest('.edit-session');
+            const deleteButton = event.target.closest('.delete-session');
+
+            if (editButton) {
+                const row = editButton.closest('tr');
+                const sessionId = row.dataset.sessionId;
+                const session = {
+                    id: sessionId,
+                    title: row.children[0].textContent,
+                    type: row.children[1].textContent,
+                    time: row.children[2].textContent
+                };
+                openModal(session);
+            } else if (deleteButton) {
+                const row = deleteButton.closest('tr');
+                const sessionId = row.dataset.sessionId;
+                if (confirm(`Tem certeza que deseja excluir a sessão "${row.children[0].textContent}"?`)) {
+                    console.log('Excluindo sessão com ID:', sessionId);
+                    alert('Sessão excluída com sucesso! (Simulado)');
+                    row.remove();
+                    if (sessionTableBody.children.length === 0) {
+                        noSessionsMessage.style.display = 'block';
+                    }
+                }
+            }
+        });
+
+        if (sessionTableBody.children.length === 0) {
+            noSessionsMessage.style.display = 'block';
+        } else {
+            noSessionsMessage.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

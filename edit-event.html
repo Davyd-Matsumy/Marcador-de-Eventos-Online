@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Evento - Gerenciador de Eventos</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        
+       header {
+            background-color: black;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        header button a{
+            text-decoration: none;
+            color: black
+        }
+        
+        .container {
+            padding: 30px;
+            max-width: 800px;
+            margin: 30px auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="date"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .form-group input[type="file"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: block;
+            width: 100%;
+            margin-top: 5px;
+        }
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+        .file-input-wrapper .custom-file-button {
+            display: block;
+            background-color: #0038a8;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            text-align: center;
+            box-sizing: border-box;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+        .file-input-wrapper .custom-file-button:hover {
+            background-color: #002b82;
+        }
+        .file-input-wrapper .file-name {
+            display: block;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 5px;
+            text-align: left;
+        }
+        .form-actions {
+            text-align: right;
+            margin-top: 30px;
+        }
+        .form-actions button {
+            padding: 12px 24px;
+            background-color: #0038a8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .form-actions button:hover {
+            background-color: #002b82;
+        }
+        .form-actions a.cancel {
+            margin-right: 10px;
+            padding: 12px 24px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .form-actions a.cancel:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Gerenciador de Eventos</h1>
+        <nav>
+            <button><a href="login.html">Sair</a></button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Editar Evento</h2>
+        <form id="editEventForm">
+            <input type="hidden" id="eventId" name="eventId">
+            <div class="form-group">
+                <label for="eventName">Nome do Evento:</label>
+                <input type="text" id="eventName" name="eventName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="eventSlug">Slug do Evento:</label>
+                <input type="text" id="eventSlug" name="eventSlug" required>
+                <small>URL amigável para o evento (ex: meu-evento-incrivel)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="eventDate">Data do Evento:</label>
+                <input type="date" id="eventDate" name="eventDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="eventBanner">Alterar Banner do Evento</label> 
+                <div class="file-input-wrapper">
+                    <input type="file" id="eventBanner" name="eventBanner" accept="image/*">
+                    <span class="custom-file-button">Escolher Arquivo</span>
+                    <span class="file-name" id="eventBannerFileName">Nenhum arquivo selecionado</span>
+                </div>
+                <small>Selecione uma nova imagem para substituir a atual. Se não selecionar, a imagem antiga será mantida.</small>
+            </div>
+
+            <div class="form-actions">
+                <a href="dashboard.html" class="cancel">Cancelar</a>
+                <button type="submit">Salvar Alterações</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('editEventForm');
+            const eventIdInput = document.getElementById('eventId');
+            const eventNameInput = document.getElementById('eventName');
+            const eventSlugInput = document.getElementById('eventSlug');
+            const eventDateInput = document.getElementById('eventDate');
+            const bannerInput = document.getElementById('eventBanner');
+
+            document.getElementById('eventBanner').addEventListener('change', function() {
+                const fileNameSpan = document.getElementById('eventBannerFileName');
+                if (this.files && this.files.length > 0) {
+                    fileNameSpan.textContent = this.files[0].name;
+                } else {
+                    fileNameSpan.textContent = 'Nenhum arquivo selecionado';
+                }
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const eventId = urlParams.get('eventId');
+            
+            if (eventId) {
+                const events = JSON.parse(localStorage.getItem('jh_events')) || [];
+                const eventToEdit = events.find(event => event.id === eventId);
+
+                if (eventToEdit) {
+                    eventIdInput.value = eventToEdit.id;
+                    eventNameInput.value = eventToEdit.name;
+                    eventSlugInput.value = eventToEdit.slug;
+                    eventDateInput.value = eventToEdit.date;
+                } else {
+                    alert('Evento não encontrado!');
+                    window.location.href = 'dashboard.html';
+                }
+            }
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const bannerFile = bannerInput.files[0];
+
+                const updateEvent = (newBannerDataUrl) => {
+                    let events = JSON.parse(localStorage.getItem('jh_events')) || [];
+                    const eventIndex = events.findIndex(event => event.id === eventIdInput.value);
+
+                    if (eventIndex > -1) {
+                        events[eventIndex].name = eventNameInput.value;
+                        events[eventIndex].slug = eventSlugInput.value;
+                        events[eventIndex].date = eventDateInput.value;
+                        
+                        if (newBannerDataUrl !== undefined) {
+                            events[eventIndex].banner = newBannerDataUrl;
+                        }
+                        localStorage.setItem('jh_events', JSON.stringify(events));
+                        alert('Evento atualizado com sucesso!');
+                        window.location.href = 'dashboard.html';
+                    }
+                };
+
+                if (bannerFile) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => updateEvent(e.target.result);
+                    reader.readAsDataURL(bannerFile);
+                } else {
+                    updateEvent(undefined);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
